@@ -2,7 +2,7 @@
 param (
     [string]$Username,
     
-    [ValidateSet('csv')]
+    [ValidateSet('csv', 'json')]
     [string]$Format,
 
     [string]$FilePath
@@ -29,6 +29,7 @@ $itemsToExport = $items | Select-Object `
 
 # Export to a file if Format parameter provided
 if (-not [string]::IsNullOrWhiteSpace($Format)) {
+    Write-Host "Format $Format selected"
     $timestamp = Get-Date -Format "yyyy-MM-dd_HHmmss"
 
     if ([string]::IsNullOrWhiteSpace($FilePath)) {
@@ -41,8 +42,15 @@ if (-not [string]::IsNullOrWhiteSpace($Format)) {
             $FilePath = "$FilePath.csv"
         }
         $itemsToExport | Export-Csv "$FilePath" -NoTypeInformation
-        Write-Host "Usernames successfully exported to $FilePath"
     }
+    elseif ($Format -eq "json") {
+        # add csv extension if FilePath has no extension
+        if (-not [System.IO.Path]::HasExtension($FilePath)) {
+            $FilePath = "$FilePath.json"
+        }
+        $itemsToExport | ConvertTo-Json | Out-File -FilePath "$FilePath"
+    }
+    Write-Host "Usernames successfully exported to $FilePath"
 }
 else {
     # display items in console
