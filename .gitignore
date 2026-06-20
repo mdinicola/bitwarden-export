@@ -1,0 +1,11 @@
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+
+# Output
+output/
